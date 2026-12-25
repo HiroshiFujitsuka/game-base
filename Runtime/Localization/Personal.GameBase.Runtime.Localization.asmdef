@@ -1,0 +1,9 @@
+{
+    "name": "Personal.GameBase.Runtime.Localization",
+    "rootNamespace": "GameBase.Localization",
+    "references": [
+        "Unity.Localization",
+        "Unity.ResourceManager"
+    ],
+    "autoReferenced": true
+}

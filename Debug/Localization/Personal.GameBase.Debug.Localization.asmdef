@@ -1,0 +1,13 @@
+{
+    "name": "Personal.GameBase.Debug.Localization",
+    "rootNamespace": "GameBase.Debug.Localization",
+    "references": [
+        "Personal.GameBase.Runtime.Localization",
+        "Unity.Localization",
+        "Unity.ResourceManager"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ]
+}

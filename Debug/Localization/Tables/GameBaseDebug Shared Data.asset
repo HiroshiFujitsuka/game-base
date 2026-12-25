@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: GameBaseDebug Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: GameBaseDebug
+  m_TableCollectionNameGuidString: 7bdf99cdd4301da41963a3d8bdd848cb
+  m_Entries:
+  - m_Id: 1886208000
+    m_Key: item_changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2062368768
+    m_Key: item_sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2066563072
+    m_Key: item_shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2066563073
+    m_Key: item_bow
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6907340439175823574
+  references:
+    version: 2
+    RefIds:
+    - rid: 6907340439175823574
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1798231926367

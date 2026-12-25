@@ -8,6 +8,7 @@ Unity開発用の汎用フレームワーク
 | シーン遷移 | `GameBase.SceneTransition` | シーン遷移、フェード演出の差し込み、遷移履歴、前のシーンへの復帰 |
 | カメラスタック | `GameBase.CameraStack` | URPのカメラスタックをpriority順に自動で積み直す |
 | サウンド | `GameBase.Audio` | BGMのクロスフェード再生（Addressables）、SEのチャンネルプール再生、IDで引くカタログ |
+| ローカライズ補助 | `GameBase.Localization` | Unity公式Localizationの `LocalizeStringEvent` に変数を登録する拡張メソッド |
 
 ## シーン遷移
 
@@ -210,3 +211,24 @@ Sound.SeVolume = 0.8f;
 
 - 確認用の音源（`Debug/Audio/Clips/`）、カタログ（`DebugBgmCatalog` / `DebugSeCatalog`）、SEチャンネル用プレハブ（`SeChannel`）は用意済みです。ID は BGM が `bgm1` / `bgm2`、SE が `se1`（クリック）/ `se2`（爆発）/ `se3`（ループ向け）です。
 - BGMの再生にはAddressablesの設定が必要です。開発用プロジェクトで初めて使うときは、`Window > Asset Management > Addressables > Groups` で設定を作成し、`Debug/Audio/Clips/DebugBgm1.wav` と `DebugBgm2.wav` を Addressables グループに登録してください。設定はプロジェクト側（`Assets/AddressableAssetsData/`）に作られ、パッケージには含まれません。
+
+## ローカライズ補助
+
+Unity公式のLocalizationパッケージ（1.5系）を使用します（パッケージの依存に含まれます）。言語の保持、表示の切り替え、保存は公式パッケージの機能を使います。翻訳データとLocale設定はゲーム側で用意します。
+
+### 使い方
+`LocalizeStringEvent.SetVariable` で、Smart Stringの変数を登録します（同名があれば置き換えます）。登録しただけでは表示に反映されないため、最後に `RefreshString()` を呼びます。`name` か `value` に `null` を渡すと `ArgumentNullException` が発生し、登録済みの変数は変わりません。
+
+```csharp
+// beforeName と afterName は LocalizedString などの IVariable
+message
+    .SetVariable("from", beforeName)
+    .SetVariable("to", afterName)
+    .RefreshString();
+```
+
+### 動作確認
+`Debug/Localization/LocalizationTest` を再生します。画面左のボタンで、変数の差し替え、`RefreshString()` による反映、日本語と英語の切り替えを確認できます。
+
+- 確認用のLocale（`Debug/Localization/Locales/`）とString Table（`Debug/Localization/Tables/` の `GameBaseDebug`）は用意済みです。
+- Localization SettingsとAddressablesの設定はプロジェクト側に必要で、パッケージには含まれません。開発用プロジェクトで初めて使うときは、`Edit > Project Settings > Localization` でLocalization Settingsを作成してください。LocaleやString Tableが一覧に出ない場合は、`Debug/Localization/` を右クリックして `Reimport` してください。
