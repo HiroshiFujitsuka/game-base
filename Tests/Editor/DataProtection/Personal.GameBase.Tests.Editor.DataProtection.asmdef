@@ -1,0 +1,21 @@
+{
+    "name": "Personal.GameBase.Tests.Editor.DataProtection",
+    "rootNamespace": "GameBase.Tests.Editor.DataProtection",
+    "references": [
+        "Personal.GameBase.Runtime.DataProtection",
+        "Personal.GameBase.Editor.DataProtection",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

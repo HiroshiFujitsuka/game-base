@@ -9,6 +9,12 @@ Unity開発用の汎用フレームワーク
 | カメラスタック | `GameBase.CameraStack` | URPのカメラスタックをpriority順に自動で積み直す |
 | サウンド | `GameBase.Audio` | BGMのクロスフェード再生（Addressables）、SEのチャンネルプール再生、IDで引くカタログ |
 | ローカライズ補助 | `GameBase.Localization` | Unity公式Localizationの `LocalizeStringEvent` に変数を登録する拡張メソッド |
+| データ保護 | `GameBase.DataProtection` | `byte[]` の暗号化と改ざん検知、バックアップ付きのセーブデータ保存 |
+
+## 動作確認用のブートシーン
+`Debug/Boot/DebugBoot` を再生すると、確認用シーンの一覧がスクロールビューに表示され、ボタンで遷移できます。アプリを終了するボタンもあります（エディタでは再生を止めます）。Scene Listの先頭に置いてDevelopment Buildでビルドすると、実機でも確認するシーンを選べます。
+
+一覧にシーンを追加するには、`BootDebugger` の `Scene Names` にシーン名を追加し、そのシーンをScene Listにも登録します。Scene Listにないシーンのボタンは押せません。
 
 ## シーン遷移
 
@@ -232,3 +238,90 @@ message
 
 - 確認用のLocale（`Debug/Localization/Locales/`）とString Table（`Debug/Localization/Tables/` の `GameBaseDebug`）は用意済みです。
 - Localization SettingsとAddressablesの設定はプロジェクト側に必要で、パッケージには含まれません。開発用プロジェクトで初めて使うときは、`Edit > Project Settings > Localization` でLocalization Settingsを作成してください。LocaleやString Tableが一覧に出ない場合は、`Debug/Localization/` を右クリックして `Reimport` してください。
+
+## データ保護
+
+入出力はすべて `byte[]` です。シリアライズの方法はゲーム側で自由に選べます。
+
+| クラス | 役割 |
+| --- | --- |
+| `SecretKey` | 分割した2つの値をXORで合成し、32バイトの秘密鍵を作る |
+| `DataEncryptor` | AES-256-CBCで暗号化し、HMAC-SHA256で改ざんを検知する。エディタ拡張からも呼び出せる |
+| `SaveDataStorage` | 暗号化したセーブデータをファイルに保存し、読み込む |
+
+### 秘密鍵の準備
+1. `Tools > GameBase > 秘密鍵の生成` を開き、「新しい鍵を生成」を押します。
+2. 表示された2つの値を、ゲーム側の別々の場所に置きます。
+
+鍵を変えると、以前の鍵で暗号化したデータは復号できません。値はウィンドウを閉じると失われるため、必ず控えてください。
+
+鍵はゲーム本体に含まれるため、解析すれば取り出せます。データの閲覧や書き換えを難しくするための仕組みで、完全に防ぐものではありません。正しく暗号化された古いセーブファイルへの差し替えも検知できません。
+
+### 使い方
+
+```csharp
+byte[] secretKey = SecretKey.Combine(
+    Convert.FromBase64String(KeyPartA),
+    Convert.FromBase64String(KeyPartB));
+var encryptor = new DataEncryptor(secretKey);
+
+// 暗号化と復号
+byte[] encrypted = encryptor.Encrypt("item", data);
+try
+{
+    byte[] decrypted = encryptor.Decrypt("item", encrypted);
+}
+catch (DataDecryptionException)
+{
+    // 破損、改ざん、鍵やデータ名の不一致
+}
+
+// セーブデータ
+var storage = new SaveDataStorage(Application.persistentDataPath, encryptor);
+storage.Save("player", data);
+
+SaveDataLoadResult result = storage.Load("player");
+switch (result.Status)
+{
+    case SaveDataLoadStatus.Success:
+    case SaveDataLoadStatus.RestoredFromBackup:
+        Apply(result.Data);
+        break;
+    case SaveDataLoadStatus.NotFound:
+        StartNewGame();
+        break;
+    case SaveDataLoadStatus.Corrupted:
+        ShowCorruptedMessage();
+        break;
+}
+```
+
+鍵はデータ名ごとに別のものを導出するため、復号には暗号化したときと同じデータ名が必要です。
+
+### 暗号化データの形式
+
+| 識別子 `GBDP` + バージョン | IV | 暗号文 | HMAC |
+| --- | --- | --- | --- |
+| 4 + 1バイト | 16バイト | 16バイトの倍数 | 32バイト |
+
+HMACの対象は、識別子から暗号文までの全体です。
+
+### セーブファイル
+- 本体は `<データ名>.sav`、1つ前に保存した内容は `<データ名>.sav.bak` です。データ名はファイル名に使える文字にしてください。Windowsでは、大文字と小文字だけが違うデータ名は同じファイルになります。
+- 保存時は `<データ名>.sav.tmp` に書き込んでから本体と置き換えます。本体が壊れているときは、正常なバックアップを上書きしません。
+- バックアップから復元しても、次に保存するまでファイルは書き換えません。
+- 書き込みに失敗した場合は、`IOException` などの例外が発生します。読み込みでも、権限の不足などで本体を開けず、バックアップからも復元できない場合は、「破損・改ざん」とは区別して例外が発生します。
+
+### テスト
+`Window > General > Test Runner` の `EditMode` で、`Personal.GameBase.Tests.Editor.DataProtection` を実行します。
+
+パッケージを `Packages/` の中に置いている場合（Gitサブモジュールなど）は、そのまま一覧に表示されます。Git URLやローカルパスでインストールした場合は、先にプロジェクトの `Packages/manifest.json` に次の設定を追加し、Unityを開き直してください。
+
+```json
+"testables": ["com.personal.game-base"]
+```
+
+### 動作確認
+`Debug/DataProtection/DataProtectionTest` を再生します。画面左のボタンで、保存、読み込み、本体やバックアップを壊したときの復元を確認できます。「ブートシーンに戻る」で `DebugBoot` へ遷移します（Scene Listへの登録が必要です）。
+
+実機で確認するときは、Scene Listの先頭に `DebugBoot`、その後に `DataProtectionTest` を登録し、Scripting BackendをIL2CPPにして、Development Buildを有効にしてビルドしてください（Debugは通常のビルドに含まれません）。保存後にゲームを再起動し、読み込めることを確認します。

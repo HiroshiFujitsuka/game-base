@@ -1,0 +1,6 @@
+{
+    "name": "Personal.GameBase.Runtime.DataProtection",
+    "rootNamespace": "GameBase.DataProtection",
+    "references": [],
+    "autoReferenced": true
+}
