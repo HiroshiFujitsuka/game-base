@@ -1,0 +1,11 @@
+{
+    "name": "Personal.GameBase.Debug.DataProtection",
+    "rootNamespace": "GameBase.Debug.DataProtection",
+    "references": [
+        "Personal.GameBase.Runtime.DataProtection"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ]
+}

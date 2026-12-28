@@ -20,6 +20,10 @@
   - 名前空間: `GameBase.Debug.<機能名>`
   - 注意: 名前空間 `Debug` が `UnityEngine.Debug` と衝突するため、ログ出力などを行う際は `UnityEngine.Debug.Log(...)` のようにフルパスで記述するか、`namespace` の波括弧内に `using Debug = UnityEngine.Debug;` を定義すること（ファイル冒頭に定義しても `GameBase.Debug` 名前空間が優先され、コンパイルエラーになる）。
   - 構成: 機能ごとに**動作確認用のテストシーン（例: `<機能名>Test.unity`）**と**デバッグ操作用スクリプト（例: `<機能名>Debugger.cs`）**をセットで作成する。
+- `Tests/Editor/<機能名>/`
+  - 用途: Unity Test FrameworkのEditModeテスト。
+  - 名前空間: `GameBase.Tests.Editor.<機能名>`
+  - 注意: 鍵などの秘密情報はテスト専用の値を使う。ファイルを作るテストは一時フォルダに書き込み、終了後に削除する。
 
 ## アセンブリ定義（`.asmdef`）
 - 機能名のサブフォルダごとに `.asmdef` を作成し、そのサブフォルダの直下に置く。ファイル名とアセンブリ名は一致させる。
@@ -29,11 +33,13 @@
 | `Runtime/<機能名>/` | `Personal.GameBase.Runtime.<機能名>` | なし |
 | `Editor/<機能名>/` | `Personal.GameBase.Editor.<機能名>` | `"includePlatforms": ["Editor"]` |
 | `Debug/<機能名>/` | `Personal.GameBase.Debug.<機能名>` | `"defineConstraints": ["UNITY_EDITOR \|\| DEVELOPMENT_BUILD"]` |
+| `Tests/Editor/<機能名>/` | `Personal.GameBase.Tests.Editor.<機能名>` | `"includePlatforms": ["Editor"]`、`"defineConstraints": ["UNITY_INCLUDE_TESTS"]` |
 
 - `Debug` はフォルダ名だけでは本番ビルドから除外されないため、上記の `defineConstraints` を必ず指定すること。
 
 ## 依存関係のルール（ビルドエラー防止）
 - **単方向依存の徹底**: `Editor` と `Debug` は `Runtime` を参照してよいが、**`Runtime` から `Editor` や `Debug` を参照することは絶対に禁止**（本番ビルド時にコンパイルエラーになるため）。
+- `Tests` は `Runtime` と `Editor` を参照してよいが、他のレイヤーから `Tests` を参照しないこと。
 - サブモジュール外の `Assets/` 配下にあるスクリプトやアセットを直接参照しないこと。
 - **外部アセット・外部パッケージは使用しない**:
   - `UniTask`、`DOTween` などのサードパーティ製アセットやパッケージに依存しないこと。

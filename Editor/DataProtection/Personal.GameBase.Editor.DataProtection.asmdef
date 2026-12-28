@@ -1,0 +1,11 @@
+{
+    "name": "Personal.GameBase.Editor.DataProtection",
+    "rootNamespace": "GameBase.Editor.DataProtection",
+    "references": [
+        "Personal.GameBase.Runtime.DataProtection"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}
