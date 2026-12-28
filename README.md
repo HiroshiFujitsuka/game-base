@@ -11,6 +11,11 @@ Unity開発用の汎用フレームワーク
 | ローカライズ補助 | `GameBase.Localization` | Unity公式Localizationの `LocalizeStringEvent` に変数を登録する拡張メソッド |
 | データ保護 | `GameBase.DataProtection` | `byte[]` の暗号化と改ざん検知、バックアップ付きのセーブデータ保存 |
 
+## 動作確認用のブートシーン
+`Debug/Boot/DebugBoot` を再生すると、確認用シーンの一覧がスクロールビューに表示され、ボタンで遷移できます。アプリを終了するボタンもあります（エディタでは再生を止めます）。Scene Listの先頭に置いてDevelopment Buildでビルドすると、実機でも確認するシーンを選べます。
+
+一覧にシーンを追加するには、`BootDebugger` の `Scene Names` にシーン名を追加し、そのシーンをScene Listにも登録します。Scene Listにないシーンのボタンは押せません。
+
 ## シーン遷移
 
 ### 使い方
@@ -311,6 +316,6 @@ HMACの対象は、識別子から暗号文までの全体です。
 `Window > General > Test Runner` の `EditMode` で、`Personal.GameBase.Tests.Editor.DataProtection` を実行します。
 
 ### 動作確認
-`Debug/DataProtection/DataProtectionTest` を再生します。画面左のボタンで、保存、読み込み、本体やバックアップを壊したときの復元を確認できます。
+`Debug/DataProtection/DataProtectionTest` を再生します。画面左のボタンで、保存、読み込み、本体やバックアップを壊したときの復元を確認できます。「ブートシーンに戻る」で `DebugBoot` へ遷移します（Scene Listへの登録が必要です）。
 
-実機で確認するときは、`DataProtectionTest` をScene Listの先頭に置き、Scripting BackendをIL2CPPにして、Development Buildを有効にしてビルドしてください（Debugは通常のビルドに含まれません）。保存後にゲームを再起動し、読み込めることを確認します。
+実機で確認するときは、Scene Listの先頭に `DebugBoot`、その後に `DataProtectionTest` を登録し、Scripting BackendをIL2CPPにして、Development Buildを有効にしてビルドしてください（Debugは通常のビルドに含まれません）。保存後にゲームを再起動し、読み込めることを確認します。

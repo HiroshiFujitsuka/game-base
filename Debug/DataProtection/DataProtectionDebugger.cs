@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using GameBase.DataProtection;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace GameBase.Debug.DataProtection
 {
@@ -12,6 +13,7 @@ namespace GameBase.Debug.DataProtection
     public sealed class DataProtectionDebugger : MonoBehaviour
     {
         private const string DataName = "debug";
+        private const string BootSceneName = "DebugBoot";
 
         // 動作確認専用の鍵。ゲーム本番の鍵には使わない。
         private const string PartA = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
@@ -45,6 +47,9 @@ namespace GameBase.Debug.DataProtection
             DrawButton("本体を壊す", () => Corrupt(_storage.GetFilePath(DataName)));
             DrawButton("バックアップを壊す", () => Corrupt(_storage.GetBackupFilePath(DataName)));
             DrawButton("すべて削除", DeleteAll);
+
+            GUILayout.Space(10f);
+            DrawButton("ブートシーンに戻る", ReturnToBoot);
 
             GUILayout.EndArea();
         }
@@ -111,6 +116,17 @@ namespace GameBase.Debug.DataProtection
             }
 
             _result = "削除しました";
+        }
+
+        private void ReturnToBoot()
+        {
+            if (!Application.CanStreamedLevelBeLoaded(BootSceneName))
+            {
+                _result = $"{BootSceneName} がScene Listに登録されていません";
+                return;
+            }
+
+            SceneManager.LoadScene(BootSceneName);
         }
     }
 }

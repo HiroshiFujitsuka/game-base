@@ -1,0 +1,9 @@
+{
+    "name": "Personal.GameBase.Debug.Boot",
+    "rootNamespace": "GameBase.Debug.Boot",
+    "references": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ]
+}
