@@ -315,6 +315,12 @@ HMACの対象は、識別子から暗号文までの全体です。
 ### テスト
 `Window > General > Test Runner` の `EditMode` で、`Personal.GameBase.Tests.Editor.DataProtection` を実行します。
 
+パッケージを `Packages/` の中に置いている場合（Gitサブモジュールなど）は、そのまま一覧に表示されます。Git URLやローカルパスでインストールした場合は、先にプロジェクトの `Packages/manifest.json` に次の設定を追加し、Unityを開き直してください。
+
+```json
+"testables": ["com.personal.game-base"]
+```
+
 ### 動作確認
 `Debug/DataProtection/DataProtectionTest` を再生します。画面左のボタンで、保存、読み込み、本体やバックアップを壊したときの復元を確認できます。「ブートシーンに戻る」で `DebugBoot` へ遷移します（Scene Listへの登録が必要です）。
 

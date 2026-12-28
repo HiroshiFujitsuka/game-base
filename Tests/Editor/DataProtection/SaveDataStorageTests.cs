@@ -149,6 +149,19 @@ namespace GameBase.Tests.Editor.DataProtection
             AssertNotLoaded(SaveDataLoadStatus.NotFound);
         }
 
+        /// <summary>
+        /// ファイルを開けない場合は、保存していない場合と区別する。
+        /// </summary>
+        [Test]
+        public void 本体もバックアップも開けないとデータなしにならず例外が発生する()
+        {
+            // 同名のフォルダは、権限不足と同じく File.Exists が false になり、開くと例外になる
+            Directory.CreateDirectory(_storage.GetFilePath(DataName));
+            Directory.CreateDirectory(_storage.GetBackupFilePath(DataName));
+
+            Assert.That(() => _storage.Load(DataName), Throws.InstanceOf<UnauthorizedAccessException>());
+        }
+
         private static void Corrupt(string path)
         {
             byte[] bytes = File.ReadAllBytes(path);

@@ -145,12 +145,17 @@ namespace GameBase.DataProtection
 
         private SaveDataLoadResult Read(string dataName, string path)
         {
-            if (!File.Exists(path))
+            // File.Exists は権限不足でも false を返すため、「データなし」の判定には使わない
+            byte[] encryptedData;
+            try
+            {
+                encryptedData = File.ReadAllBytes(path);
+            }
+            catch (Exception exception) when (exception is FileNotFoundException || exception is DirectoryNotFoundException)
             {
                 return new SaveDataLoadResult(SaveDataLoadStatus.NotFound, null);
             }
 
-            byte[] encryptedData = File.ReadAllBytes(path);
             try
             {
                 return new SaveDataLoadResult(SaveDataLoadStatus.Success, _encryptor.Decrypt(dataName, encryptedData));
